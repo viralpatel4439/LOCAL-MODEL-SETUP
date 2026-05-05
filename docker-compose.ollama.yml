@@ -1,0 +1,24 @@
+# Ollama service only - with automatic model pulling
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: hackerrank_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+      - ./ollama-init.sh:/ollama-init.sh:ro
+    environment:
+      - OLLAMA_HOST=${OLLAMA_HOST}
+      - OLLAMA_MODEL=${OLLAMA_MODEL}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 10s
+      timeout: 15s
+      retries: 30
+      start_period: 60s
+    entrypoint: /bin/bash
+    command: ["/ollama-init.sh"]
+
+volumes:
+  ollama_data:
